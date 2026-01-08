@@ -109,6 +109,15 @@ npm run dev
 
 ## 更新
 
+### 2025.01.08 (Fork 分支: image-hosting-optimizations)
+
+图床场景优化，修改位于 `back-end-cf/` 目录：
+
+- **MIME 类型自动识别** (`services/fileMethods.ts`): 根据文件扩展名设置正确的 Content-Type（支持 jpg/png/gif/webp/svg/ico/pdf/mp4/webm/mp3/wav）
+- **长缓存支持** (`services/fileMethods.ts`): 为静态资源设置 1 年缓存（Cache-Control: max-age=31536000）
+- **始终代理模式** (`handlers/get-handler.ts`): 所有 GET 请求使用代理模式，确保 MIME 和缓存设置生效
+- **HEAD 请求支持** (`handlers/request-handler.ts`): HEAD 请求走 GET 处理逻辑，避免被路由到 WebDAV
+
 ### 2025.02.12
 
 - 实现部分 Webdav 功能（列表，上传，下载，复制，移动）

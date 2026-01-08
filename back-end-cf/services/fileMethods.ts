@@ -3,6 +3,30 @@ import { runtimeEnv } from '../types/env';
 import { fetchWithAuth, fetchBatchRes } from './fetchUtils';
 import { buildUriPath } from './pathUtils';
 
+// Cache TTL: 1 year (for image hosting scenario)
+const CACHE_TTL = 365 * 24 * 60 * 60;
+
+// MIME type mapping (for image hosting scenario)
+const MIME_TYPES: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+  ico: 'image/x-icon',
+  pdf: 'application/pdf',
+  mp4: 'video/mp4',
+  webm: 'video/webm',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+};
+
+function getMimeType(filePath: string): string | undefined {
+  const extension = filePath.split('.').pop()?.toLowerCase();
+  return extension ? MIME_TYPES[extension] : undefined;
+}
+
 export async function fetchFiles(
   path: string,
   skipToken?: string,
@@ -112,6 +136,16 @@ export async function downloadFile(
         returnHeaders.set(key, resp.headers.get(key)!);
       }
     });
+
+    // Set correct MIME type based on file extension (for image hosting scenario)
+    const mimeType = getMimeType(filePath);
+    if (mimeType) {
+      returnHeaders.set('Content-Type', mimeType);
+    }
+
+    // Set long cache headers (for image hosting scenario)
+    returnHeaders.set('Cache-Control', `public, max-age=${CACHE_TTL}`);
+    returnHeaders.set('Expires', new Date(Date.now() + CACHE_TTL * 1000).toUTCString());
 
     return new Response(resp.body, {
       status: resp.status,

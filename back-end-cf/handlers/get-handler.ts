@@ -14,12 +14,10 @@ export async function handleGetRequest(
   }
 
   // download files
-  const isProxyRequest =
-    env.PROTECTED.PROXY_KEYWORD &&
-    requestUrl.pathname.startsWith(`/${env.PROTECTED.PROXY_KEYWORD}`);
+  // Image hosting scenario: always use proxy mode to set correct MIME type and cache headers
+  const useProxy = true;
   const { path: filePath, tail: fileName } = parsePath(
     requestUrl.searchParams.get('file') || decodeURIComponent(requestUrl.pathname),
-    isProxyRequest ? `/${env.PROTECTED.PROXY_KEYWORD}` : undefined,
   );
 
   if (!fileName) {
@@ -40,7 +38,7 @@ export async function handleGetRequest(
 
   return downloadFile(
     filePath,
-    isProxyRequest,
+    useProxy,
     requestUrl.searchParams.get('format'),
     request.headers,
   );

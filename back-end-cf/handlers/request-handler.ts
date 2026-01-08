@@ -104,6 +104,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       });
     // Download a file or display web
     case 'GET':
+    case 'HEAD':
       return handleGetRequest(request, env, url);
     // Upload or List files
     case 'POST':
