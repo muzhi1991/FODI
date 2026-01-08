@@ -118,6 +118,21 @@ npm run dev
 - **始终代理模式** (`handlers/get-handler.ts`): 所有 GET 请求使用代理模式，确保 MIME 和缓存设置生效
 - **HEAD 请求支持** (`handlers/request-handler.ts`): HEAD 请求走 GET 处理逻辑，避免被路由到 WebDAV
 
+#### 关于代理模式
+
+下载文件有两种模式：
+
+| 模式 | 流程 | 特点 |
+|------|------|------|
+| **直接模式 (redirect)** | Worker → 302 重定向 → 浏览器直接从 OneDrive 下载 | 不消耗流量，但无法控制响应头 |
+| **代理模式 (stream)** | Worker → fetch OneDrive → 转发给浏览器 | 消耗流量，但可以控制响应头 |
+
+图床场景需要代理模式的原因：
+- 直接模式下，OneDrive 返回的 Content-Type 可能不正确，且没有长缓存头
+- 代理模式下，可以设置正确的 MIME 类型和 1 年缓存头
+
+代价：会消耗 Cloudflare Worker 的请求配额（免费版每天 100,000 次请求）
+
 ### 2025.02.12
 
 - 实现部分 Webdav 功能（列表，上传，下载，复制，移动）
